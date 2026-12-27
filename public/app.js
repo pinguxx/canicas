@@ -2038,7 +2038,7 @@
       .map(
         (p) => `
       <div class="lobby-player-card">
-        <div class="lp-avatar" style="background:${p.color}">${p.avatar}</div>
+        <div class="lp-avatar" style="background:${escapeHtml(p.color)}">${escapeHtml(p.avatar)}</div>
         <div>
           <div class="lp-name">${escapeHtml(p.name)}</div>
           <span class="lp-tag">${p.is_host ? '👑 Host' : p.is_bot ? '🤖 Bot IA' : '🔮 Caniquero'}</span>
@@ -2138,7 +2138,7 @@
         const badges = `${p.is_cazador ? '🔥' : ''}${p.bonus_shot_pending ? '🌟' : ''}`;
         return `
         <div class="seat-chip${isTurn ? ' active-turn' : ''}">
-          <div class="seat-avatar" style="background:${p.color}">${p.avatar}</div>
+          <div class="seat-avatar" style="background:${escapeHtml(p.color)}">${escapeHtml(p.avatar)}</div>
           <div class="seat-info">
             <span class="seat-name">${escapeHtml(p.name)} ${badges}</span>
             <span class="seat-score">🏆 ${p.score} pts • 🔮 ${p.marbles_captured}</span>
@@ -4039,7 +4039,7 @@
         .map(
           (h) => `
         <div class="history-item">
-          <span><strong>#${h.shot_number}</strong> (R${h.round_number}) ${h.player_avatar} <strong>${escapeHtml(h.player_name)}</strong>: ${escapeHtml(lang === 'en' ? h.summary_en : h.summary_es)}</span>
+          <span><strong>#${h.shot_number}</strong> (R${h.round_number}) ${escapeHtml(h.player_avatar)} <strong>${escapeHtml(h.player_name)}</strong>: ${escapeHtml(lang === 'en' ? h.summary_en : h.summary_es)}</span>
           <strong style="color:#fde047">+${h.points_scored} pts</strong>
         </div>`
         )
@@ -4082,7 +4082,7 @@
       .map(
         (p) => `
       <div class="podium-card place-${p.place}">
-        <div style="font-size:1.85rem">${medals[p.place - 1] || '🏅'} ${p.avatar}</div>
+        <div style="font-size:1.85rem">${medals[p.place - 1] || '🏅'} ${escapeHtml(p.avatar)}</div>
         <div style="font-weight:900;margin-top:0.25rem">${escapeHtml(p.name)}</div>
         <div style="color:#fde047;font-weight:800;margin-top:0.2rem">${p.score} pts • 🔮 ${p.marbles_captured}</div>
       </div>`
@@ -4093,8 +4093,8 @@
       .map(
         (a) => `
       <div class="award-card">
-        <div style="font-weight:900;color:#fde047">${a.icon} ${escapeHtml(lang === 'en' ? a.title_en : a.title_es)}</div>
-        <div style="margin-top:0.2rem">${a.winner_avatar} <strong>${escapeHtml(a.winner_name)}</strong></div>
+        <div style="font-weight:900;color:#fde047">${escapeHtml(a.icon)} ${escapeHtml(lang === 'en' ? a.title_en : a.title_es)}</div>
+        <div style="margin-top:0.2rem">${escapeHtml(a.winner_avatar)} <strong>${escapeHtml(a.winner_name)}</strong></div>
         <div style="color:#cbd5e1;font-size:0.74rem">${escapeHtml(lang === 'en' ? a.detail_en : a.detail_es)}</div>
       </div>`
       )

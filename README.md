@@ -45,8 +45,8 @@ Part of the traditional Mexican games collection alongside **Lotería Mexicana**
 
 * **Los Dos Estilos Clásicos de Canicas en México**:
   * **🎡 Canicas de la Feria (Tablero de Clavos y Hoyitos)**: Tablero inclinado de madera con resorte de latón, 56 clavos y 20 hoyitos tradicionales (desde 10 puntos hasta **👑 El Gallo de Oro de 100 puntos**).
-  * **⭕ Canicas de Patio — El Círculo (La Rueda)**: Ruedo en tierra apisonada con 13 canicas apostadas (*Agüitas*, *Lecheras* y el *Bolón Rey*). ¡Saca canicas del círculo (**¡Chiras Pelas!**) con física elástica 2D real!
-  * **🕳️ Canicas de Patio — La Hoyita (El Pochito)**: Enchola tu tiro en el pocito central para ganar **+50 puntos**, tiro extra y coronarte **🔥 Cazador** con derecho a ponchar el bolón de tus rivales.
+  * **⭕ Canicas de Patio: El Círculo (La Rueda)**: Ruedo en tierra apisonada con 13 canicas apostadas (*Agüitas*, *Lecheras* y el *Bolón Rey*). ¡Saca canicas del círculo (**¡Chiras Pelas!**) con física elástica 2D real!
+  * **🕳️ Canicas de Patio: La Hoyita (El Pochito)**: Enchola tu tiro en el pocito central para ganar **+50 puntos**, tiro extra y coronarte **🔥 Cazador** con derecho a ponchar el bolón de tus rivales.
   * **🏆 Torneo Mixto**: Alterna automáticamente entre la Feria y el Patio en cada ronda.
 * **🎵 Audio 100% Procedural Web Audio API + Voz del Gritón (`SpeechSynthesis`)**: Sonido cristalino de choque de canicas (`¡clack!`), campaneo en los clavos de latón (`ting!`), resorte de feria y dichos mexicanos hablados.
 

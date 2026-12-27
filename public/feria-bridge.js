@@ -19,7 +19,8 @@
   const passId = urlParams.get('pass') || '';
   const playerName = urlParams.get('player') || urlParams.get('name') || urlParams.get('nickname') || urlParams.get('nick') || '';
   const playerAvatar = urlParams.get('avatar') || '🤼';
-  const hubUrl = urlParams.get('hub') || DEFAULT_HUB_URL;
+  const rawHubUrl = urlParams.get('hub') || '';
+  const hubUrl = /^https?:\/\//i.test(rawHubUrl) ? rawHubUrl : DEFAULT_HUB_URL;
   const isFromFeria = Boolean(
     urlParams.get('hub') || 
     urlParams.get('pass') || 
@@ -192,7 +193,7 @@
         link.innerHTML = `
           <span class="feria-bridge-icon" aria-hidden="true">🎪</span>
           <span class="feria-bridge-label">Volver a la Feria</span>
-          ${playerName ? `<span class="feria-bridge-player-pill">${playerAvatar} ${escapeHtml(playerName)}</span>` : ''}
+          ${playerName ? `<span class="feria-bridge-player-pill">${escapeHtml(playerAvatar)} ${escapeHtml(playerName)}</span>` : ''}
         `;
       } else {
         link.title = 'Explorar la colección completa de Juegos Tradicionales Mexicanos en La Feria';

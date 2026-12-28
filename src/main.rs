@@ -471,4 +471,82 @@ mod tests {
             .unwrap()
             .contains("No se encontró la sala"));
     }
+
+    #[tokio::test]
+    async fn test_two_humans_join_same_room_without_overwriting_host() {
+        let state = AppState::new();
+        let app = create_app(state);
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let addr = listener.local_addr().unwrap();
+
+        tokio::spawn(async move {
+            axum::serve(listener, app).await.unwrap();
+        });
+
+        let ws_url = format!("ws://{}/ws", addr);
+
+        // 1. Host creates room as Marchante_3780
+        let (mut ws1, _) = connect_async(&ws_url).await.unwrap();
+        ws1.send(WsMsg::Text(
+            json!({
+                "type": "create_room",
+                "playerName": "Marchante_3780",
+                "avatar": "🐯",
+                "color": "#f59e0b"
+            })
+            .to_string()
+            .into(),
+        ))
+        .await
+        .unwrap();
+
+        let msg1 = ws1.next().await.unwrap().unwrap();
+        let parsed1: Value = serde_json::from_str(msg1.to_text().unwrap()).unwrap();
+        assert_eq!(parsed1["type"], "room_joined");
+        let room_code = parsed1["room"]["code"].as_str().unwrap().to_string();
+        let host_id = parsed1["playerId"].as_str().unwrap().to_string();
+
+        // 2. Second human joins as Tia_Rosa with no playerId
+        let (mut ws2, _) = connect_async(&ws_url).await.unwrap();
+        ws2.send(WsMsg::Text(
+            json!({
+                "type": "join_room",
+                "roomCode": room_code,
+                "playerName": "Tia_Rosa",
+                "avatar": "🌺",
+                "color": "#ec4899",
+                "playerId": null
+            })
+            .to_string()
+            .into(),
+        ))
+        .await
+        .unwrap();
+
+        let msg2 = ws2.next().await.unwrap().unwrap();
+        let parsed2: Value = serde_json::from_str(msg2.to_text().unwrap()).unwrap();
+        assert_eq!(parsed2["type"], "room_joined");
+        let guest_id = parsed2["playerId"].as_str().unwrap().to_string();
+
+        assert_ne!(
+            host_id, guest_id,
+            "second player must receive a distinct playerId"
+        );
+        let players = parsed2["room"]["players"].as_array().unwrap();
+        assert_eq!(players.len(), 2, "both players must remain in the room");
+
+        let host = players
+            .iter()
+            .find(|p| p["id"].as_str() == Some(host_id.as_str()))
+            .expect("host must remain in the room");
+        assert_eq!(host["name"], "Marchante_3780");
+        assert_eq!(host["is_host"], true);
+
+        let guest = players
+            .iter()
+            .find(|p| p["id"].as_str() == Some(guest_id.as_str()))
+            .expect("guest must be added to the room");
+        assert_eq!(guest["name"], "Tia_Rosa");
+        assert_eq!(guest["is_host"], false);
+    }
 }

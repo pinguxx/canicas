@@ -509,13 +509,13 @@ pub async fn handle_ws_connection(socket: WebSocket, state: AppState) {
                 }
 
                 if resolved_pid.is_none() {
-                    // Fallback 1: Match by name if an existing human has this name (even during rapid refresh)
+                    // Fallback 1: Match by name only if that human is currently disconnected (refresh)
                     let clean_req = player_name.trim();
                     if !clean_req.is_empty() {
                         if let Some(existing_p) = room
                             .players
                             .iter_mut()
-                            .find(|p| !p.is_bot && p.name == clean_req)
+                            .find(|p| !p.is_bot && !p.connected && p.name == clean_req)
                         {
                             existing_p.connected = true;
                             existing_p.conn_id = conn_id.clone();
@@ -525,8 +525,12 @@ pub async fn handle_ws_connection(socket: WebSocket, state: AppState) {
                     }
                 }
 
-                if resolved_pid.is_none() {
-                    // Fallback 2: If there is exactly 1 disconnected human in the room, re-attach them
+                if resolved_pid.is_none()
+                    && room.state != RoomState::Lobby
+                    && player_name.trim().is_empty()
+                {
+                    // Fallback 2: During an active match, if a client reconnects without a name or playerId
+                    // and there is exactly 1 disconnected human, re-attach them.
                     let disconnected_human_idx: Vec<usize> = room
                         .players
                         .iter()
@@ -540,31 +544,6 @@ pub async fn handle_ws_connection(socket: WebSocket, state: AppState) {
                         p.connected = true;
                         p.conn_id = conn_id.clone();
                         p.is_host = p.id == host_id;
-                        if !player_name.trim().is_empty() {
-                            p.name = sanitize_name(&player_name, &p.name);
-                        }
-                        resolved_pid = Some(p.id.clone());
-                    }
-                }
-
-                if resolved_pid.is_none() {
-                    // Fallback 3: If the room only has 1 human player total (fast refresh before close completed)
-                    let human_idx: Vec<usize> = room
-                        .players
-                        .iter()
-                        .enumerate()
-                        .filter(|(_, p)| !p.is_bot)
-                        .map(|(idx, _)| idx)
-                        .collect();
-                    if human_idx.len() == 1 {
-                        let idx = human_idx[0];
-                        let p = &mut room.players[idx];
-                        p.connected = true;
-                        p.conn_id = conn_id.clone();
-                        p.is_host = p.id == host_id;
-                        if !player_name.trim().is_empty() {
-                            p.name = sanitize_name(&player_name, &p.name);
-                        }
                         resolved_pid = Some(p.id.clone());
                     }
                 }

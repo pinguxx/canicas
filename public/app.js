@@ -4063,7 +4063,7 @@
     const winnerName = winner ? winner.name : '';
     window.canicasAudio.speakVictory(winnerName, lang);
 
-    if (window.FeriaBridge && typeof window.FeriaBridge.reportWin === 'function' && winner && winner.id === playerId) {
+    if (window.FeriaBridge && typeof window.FeriaBridge.reportWin === 'function' && winner && winner.id === myPlayerId) {
       window.FeriaBridge.reportWin({
         gameId: 'canicas',
         coins: 100,

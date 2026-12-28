@@ -2,11 +2,11 @@ const CACHE_NAME = 'canicas-mexicanas-v21';
 const ASSETS = [
   '/',
   '/index.html',
-  '/style.css?v=20',
-  '/audio.js?v=20',
-  '/app.js?v=20',
-  '/qrcode.min.js?v=20',
-  '/feria-bridge.js?v=20',
+  '/style.css?v=21',
+  '/audio.js?v=21',
+  '/app.js?v=21',
+  '/qrcode.min.js?v=21',
+  '/feria-bridge.js?v=21',
   '/icon.svg',
   '/manifest.json'
 ];

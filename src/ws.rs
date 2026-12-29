@@ -120,6 +120,8 @@ pub enum ClientMessage {
         color: Option<String>,
         #[serde(rename = "playerId")]
         player_id: Option<String>,
+        #[serde(rename = "createIfMissing", default)]
+        create_if_missing: bool,
     },
     #[serde(rename = "update_profile")]
     UpdateProfile {
@@ -476,9 +478,70 @@ pub async fn handle_ws_connection(socket: WebSocket, state: AppState) {
                 avatar,
                 color,
                 player_id,
+                create_if_missing,
             } => {
                 let code = room_code.trim().to_uppercase();
                 let mut rooms_guard = state.rooms.write().await;
+                if !rooms_guard.contains_key(&code)
+                    && create_if_missing
+                    && (4..=12).contains(&code.len())
+                    && code.chars().all(|c| c.is_ascii_alphanumeric())
+                {
+                    if rooms_guard.len() >= MAX_ACTIVE_ROOMS {
+                        let _ = tx.send(Message::Text(
+                            json!({
+                                "type": "error",
+                                "message": "Servidor lleno temporalmente. Intenta en unos segundos."
+                            })
+                            .to_string()
+                            .into(),
+                        ));
+                        continue;
+                    }
+                    let pid = format!("p_{}", generate_room_code());
+                    let host = Player {
+                        id: pid.clone(),
+                        name: sanitize_name(&player_name, "Jugador 1"),
+                        avatar: sanitize_avatar(avatar, PLAYER_AVATARS[0]),
+                        color: sanitize_color(color, PLAYER_COLORS[0]),
+                        score: 0,
+                        marbles_captured: 0,
+                        is_cazador: false,
+                        bonus_shot_pending: false,
+                        shooter_x: 500.0,
+                        shooter_y: 915.0,
+                        connected: true,
+                        is_host: true,
+                        conn_id: conn_id.clone(),
+                        is_bot: false,
+                        seat_angle: None,
+                        stats: PlayerStats::default(),
+                    };
+                    let mut room = Room::new(code.clone(), host, GameSettings::default());
+                    room.position_shooters_on_perimeter();
+                    let room_snapshot = room.clone();
+                    rooms_guard.insert(code.clone(), room);
+                    drop(rooms_guard);
+                    {
+                        let mut sockets_guard = state.sockets.write().await;
+                        sockets_guard
+                            .entry(code.clone())
+                            .or_default()
+                            .insert(conn_id.clone(), tx.clone());
+                    }
+                    active_room_code = Some(code.clone());
+                    active_player_id = Some(pid.clone());
+                    let _ = tx.send(Message::Text(
+                        json!({
+                            "type": "room_joined",
+                            "playerId": pid,
+                            "room": room_snapshot
+                        })
+                        .to_string()
+                        .into(),
+                    ));
+                    continue;
+                }
                 let Some(room) = rooms_guard.get_mut(&code) else {
                     let _ = tx.send(Message::Text(
                         json!({

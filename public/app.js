@@ -4329,13 +4329,28 @@
 
   function checkAutoJoinOrResume() {
     let urlRoom = '';
+    let urlAuto = false;
+    let urlPlayer = '';
+    let urlAvatar = '';
     let hashRoom = '';
     let hashPid = '';
 
     try {
       const params = new URLSearchParams(window.location.search);
       urlRoom = (params.get('room') || '').trim().toUpperCase();
+      urlAuto = params.get('auto') === '1';
+      urlPlayer = (params.get('player') || params.get('name') || '').trim();
+      urlAvatar = (params.get('avatar') || '').trim();
     } catch (_) {}
+
+    if (urlPlayer) {
+      const nameInput = document.getElementById('input-player-name');
+      if (nameInput) nameInput.value = urlPlayer;
+      window.safeStorage.setItem('canicas_player_name', urlPlayer);
+    }
+    if (urlAvatar) {
+      selectedAvatar = urlAvatar;
+    }
 
     try {
       if (window.location.hash) {
@@ -4352,10 +4367,11 @@
 
     const savedRoom = (window.safeStorage.getItem('canicas_room_code') || '').trim().toUpperCase();
     const targetRoom = urlRoom || hashRoom || savedRoom;
-    const targetPid = myPlayerId || hashPid || window.safeStorage.getItem('canicas_player_id');
+    const isDifferentRoom = Boolean(urlRoom && savedRoom && urlRoom !== savedRoom);
+    const targetPid = isDifferentRoom ? '' : (myPlayerId || hashPid || window.safeStorage.getItem('canicas_player_id'));
 
     // 1. Instantly restore saved room so page refresh NEVER kicks the player out during active gameplay!
-    const savedOffline = window.safeStorage.getItem('canicas_offline_room');
+    const savedOffline = isDifferentRoom ? null : window.safeStorage.getItem('canicas_offline_room');
     let restoredFromSaved = false;
     if (savedOffline) {
       try {
@@ -4426,10 +4442,11 @@
       sendWs({
         type: 'join_room',
         roomCode: targetRoom,
-        playerName: getPlayerName(),
+        playerName: urlPlayer || getPlayerName(),
         avatar: selectedAvatar,
         color: selectedColor,
-        playerId: targetPid || undefined
+        playerId: targetPid || undefined,
+        createIfMissing: urlAuto
       });
     }
   }
